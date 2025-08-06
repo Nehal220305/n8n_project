@@ -1,0 +1,450 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "104c65d5-4aca-41e2-a20c-f50cad7d00bc",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://internshala.com/internships/",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "42bc6ab5-e156-4ed0-8ee1-e119d6e9921f",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "title",
+              "cssSelector": "h3.job-internship-name\t",
+              "returnArray": true
+            },
+            {
+              "key": "company",
+              "cssSelector": "div.heading_6.company_name\t",
+              "returnArray": true
+            },
+            {
+              "key": "details",
+              "cssSelector": "div.detail-row-1\t",
+              "returnArray": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "35161cee-f9ed-4e02-b57b-1c20b0de4a93",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "language": "python",
+        "pythonCode": "# Get the raw input\nraw = items[0]['json']\n\ntitles = raw['title']\ncompanies = raw['company']\ndetails = raw['details']\n\nbase_url = \"https://internshala.com\"\n\noutput = []\n\nfor i in range(len(titles)):\n    full_title = titles[i].strip()\n    \n    # Split title and link\n    if \"\\n[\" in full_title:\n        title_text, link_part = full_title.split(\"\\n[\", 1)\n        title = title_text.strip()\n        link = base_url + link_part.strip(\"[]\").strip()\n    else:\n        title = full_title\n        link = \"\"\n\n    # Clean company (remove trailing \"Actively hiring\")\n    company_cleaned = companies[i].split(\"\\n\")[0].strip()\n    \n    # Parse details\n    detail_parts = details[i].split(\"\\n\")\n    location = detail_parts[0].strip() if len(detail_parts) > 0 else \"\"\n    stipend = detail_parts[1].strip() if len(detail_parts) > 1 else \"\"\n    duration = detail_parts[2].strip() if len(detail_parts) > 2 else \"\"\n\n    # Append formatted result\n    output.append({\n        \"json\": {\n            \"title\": title,\n            \"company\": company_cleaned,\n            \"location\": location,\n            \"stipend\": stipend,\n            \"duration\": duration,\n            \"link\": link,\n            \"Summary\" : \"\"\n        }\n    })\n\nreturn output\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "64a5fa22-bc0c-4aed-9b8a-e73ec33625b7",
+      "name": "Code",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Tw5OjH_b_-sXSS1lTZwSSHOwxYTH1qoKVmCpw95FEQU",
+          "mode": "list",
+          "cachedResultName": "Internship Alerts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Tw5OjH_b_-sXSS1lTZwSSHOwxYTH1qoKVmCpw95FEQU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Tw5OjH_b_-sXSS1lTZwSSHOwxYTH1qoKVmCpw95FEQU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "title": "={{ $json.title }}",
+            "location": "={{ $json.location }}",
+            "company": "={{ $json.company }}",
+            "duration": "={{ $json.duration }}",
+            "stipend": "={{ $json.stipend }}",
+            "link": "={{ $json.link }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "stipend",
+              "displayName": "stipend",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "duration",
+              "displayName": "duration",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "link",
+              "displayName": "link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        800,
+        0
+      ],
+      "id": "9bb2f2d5-74fb-4098-9150-33e3741fd2d9",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "74ICDyEAsazSSTT0",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "maxItems": 3
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1008,
+        0
+      ],
+      "id": "d5706114-29a5-494a-900e-a8ebcece67f4",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1216,
+        0
+      ],
+      "id": "31a25b8e-3559-4c63-8d88-1553378493e6",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1632,
+        -96
+      ],
+      "id": "d1b8d69e-1b16-4c52-9ed9-7c89fdb31ab8",
+      "name": "Merge",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "language": "python",
+        "pythonCode": "output = []\n\nfor item in items:\n    data = item.get(\"json\", {})\n    \n    content_parts = data.get(\"content\", {}).get(\"parts\", [])\n    content_text = content_parts[0].get(\"text\", \"\") if content_parts else \"\"\n\n    output.append({\n        \"json\": {\n            \"title\": data.get(\"title\", \"\"),\n            \"location\": data.get(\"location\", \"\"),\n            \"company\": data.get(\"company\", \"\"),\n            \"stipend\": data.get(\"stipend\", \"\"),\n            \"duration\": data.get(\"duration\", \"\"),\n            \"link\": data.get(\"link\", \"\"),\n            \"content\": content_text\n        }\n    })\n\nreturn output\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1808,
+        -96
+      ],
+      "id": "a5b47581-400d-4826-8f15-9b041b3636d2",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Summarize the following job posting in 3-4 sentences, highlighting the key responsibilities, required skills, and the company. Do not use generic phrases like \"The job is for...\".\nJob Title: {{ $json.title }}\nCompany: {{ $json.company }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1424,
+        96
+      ],
+      "id": "7e12e778-fa23-4b0a-b3c5-c394d4aa2ace",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "D9DngDQtls7Ik8kU",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "guptanehal2203@gmail.com",
+        "subject": "Internship Updates",
+        "emailType": "text",
+        "message": "=Hello,\n\nHere’s a new internship opportunity:\n\nTitle: {{ $json[\"title\"] }}\nCompany: {{ $json[\"company\"] }}\nLocation: {{ $json[\"location\"] }}\nStipend: {{ $json[\"stipend\"] }}\nDuration: {{ $json[\"duration\"] }}\nLink to Apply: {{ $json[\"link\"] }}\n\nDescription:\n{{ $json[\"content\"] }}\n\nBest regards,  \nYour Internship Alert System\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2016,
+        -96
+      ],
+      "id": "9bea05f0-67fc-438f-8292-8dc82f7aaebd",
+      "name": "Send a message",
+      "webhookId": "91cc7ea0-0262-4aa7-b43e-f345f958d761",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "gPn9RlCGTaom4QVZ",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4dabb04f-dee5-455b-be01-4bdb73c7b3b8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bdc058782e7301462cd093bf5cb5a94c8ca8ddb29f427cc7de6164db12a4c33b"
+  },
+  "id": "qfVAOzRHqPDeL9Sf",
+  "tags": []
+}
